@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My week</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1d2bd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My week">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical planner for a busy student who works
+   IDEA: a printed weekly time-block planner page
+   PICTURE: seven day columns blocked out 8am to midnight, colour by activity
+   COLOUR and TYPE: white paper, ink, ultramarine for business work; Spectral times, Inter text
+   LAYOUT: week strip on top, chosen day as a timed list beside weekly totals */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d5a66,#a3a1b3);--line:light-dark(#e6e4ec,#262838);--soft:light-dark(#f5f4f8,#161827);--acc:light-dark(#1d2bd8,#8d97ff);
+--work:light-dark(#a7abb6,#4a4e5e);--school:light-dark(#d9b84a,#9c8228);--gym:light-dark(#e0532f,#e8704f);--biz:light-dark(#1d2bd8,#5964f0);--exam:light-dark(#7d5bd6,#9a7ef0);--study:light-dark(#2a9d8f,#3bb5a6);--meal:light-dark(#e9c9a8,#7a5d40);--routine:light-dark(#dcdae3,#33364a);--plan:light-dark(#8a8796,#5d5b6c);--free:light-dark(#f3dd8a,#6b5d22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:600 clamp(32px,5vw,46px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 26px/1.15 Spectral,Georgia,serif;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 24px;max-width:66ch}
+.week{display:grid;grid-template-columns:40px repeat(7,minmax(0,1fr));gap:6px}
+.hrs{position:relative;height:400px;margin-top:30px;font-size:13px;color:var(--mute)}
+.hrs span{position:absolute;right:4px;transform:translateY(-50%)}
+.col{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;text-align:center}
+.col b{display:block;font-weight:600;font-size:14px;height:30px;line-height:30px;border-radius:8px}
+.col.on b{background:var(--acc);color:#fff}
+.tl{position:relative;height:400px;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(to bottom,var(--soft) 0 calc(12.5% - 1px),var(--line) calc(12.5% - 1px) 12.5%)}
+.col:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:8px}
+.seg{position:absolute;left:0;right:0;border-bottom:1px solid var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 0 0;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.chips button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:92px 14px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:start}
+.t{font:500 21px/1.1 Spectral,Georgia,serif;white-space:nowrap}
+.t small{display:block;font:13px Inter,sans-serif;color:var(--mute);margin-top:3px}
+.dot{width:14px;height:14px;border-radius:4px;margin-top:5px}
+.what{font-weight:500}
+.note{display:block;color:var(--mute);font-size:14px;font-weight:400}
+.dur{color:var(--mute);font-size:13px;white-space:nowrap;margin-left:6px;font-weight:400}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 22px}
+.stat{background:var(--soft);border-radius:10px;padding:14px}
+.stat span{display:block;font-size:13px;color:var(--mute)}
+.stat b{font:600 clamp(24px,3vw,30px)/1.1 Spectral,Georgia,serif}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.bar .tr{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar .tr div{height:100%;border-radius:6px}
+.bar em{font-style:normal;text-align:right;white-space:nowrap;color:var(--mute)}
+.rules{margin:26px 0 0;padding:0;list-style:none}
+.rules li{padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.rules b{font-weight:600}
+.foot{font-size:13px;color:var(--mute);margin-top:22px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 16px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,.erow input:focus-visible,.erow select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.msg{font-size:14px;color:var(--mute)}
+.erow{display:grid;grid-template-columns:118px 118px minmax(0,1fr) 44px;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.erow input,.erow select{min-height:44px;font:16px Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:0 10px;width:100%}
+.erow .el{grid-column:3}.erow .ec{grid-column:1/3}.erow .en{grid-column:3}
+.erow .del{grid-column:4;grid-row:1;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.erow .err{grid-column:1/-1;color:#d23a2a;font-size:14px}
+.erow .err:empty{display:none}
+@media(max-width:600px){.erow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.erow .el,.erow .en,.erow .ec{grid-column:1/3}.erow .del{grid-column:3}}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.week{grid-template-columns:28px repeat(7,minmax(0,1fr));gap:3px}.hrs,.tl{height:300px}.hrs span{font-size:11px}.col b{font-size:12px}.list li{grid-template-columns:72px 12px minmax(0,1fr);gap:9px}.t{font-size:18px}.bar{grid-template-columns:96px minmax(0,1fr) 46px}}
+@media(prefers-reduced-motion:no-preference){.seg{transition:opacity .2s}.col:not(.on) .seg{opacity:.55}.col:hover .seg{opacity:1}}
+</style>
+</head>
+<body>
+<section class="band">
+<h1>Your week, blocked out</h1>
+<p class="sub">You're up at 8am and asleep at midnight. Commutes are 15 minutes each way and meals take about an hour a day. The gym fits around your shifts. Pick the shift you actually have each day and the plan rebuilds itself.</p>
+<div class="week" id="week" role="tablist" aria-label="Days of the week"></div>
+<div class="legend" id="legend"></div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="main">
+<div>
+<h2 id="dayTitle">Monday</h2>
+<div class="chips" id="chips" aria-label="Shift for this day"></div>
+<div class="tools" id="tools"></div>
+<ol class="list" id="list"></ol>
+<div id="editor"></div>
+</div>
+<aside>
+<h2>This week</h2>
+<div class="stats">
+<div class="stat"><span>Focused hours</span><b id="sFocus">0h</b></div>
+<div class="stat"><span>Gym and football</span><b id="sGym">0h</b></div>
+<div class="stat"><span>Free time (all scrolling goes here)</span><b id="sFree">0h</b></div>
+<div class="stat"><span>Time won back from scrolling</span><b id="sWon">0h</b></div>
+</div>
+<div id="bars"></div>
+<ul class="rules">
+<li><b>No phone for the first 30 minutes.</b> Get through your wake-up routine and breakfast before you open any app.</li>
+<li><b>Put your phone in another room during deep work.</b> Keep it out of reach for business and exam blocks.</li>
+<li><b>Only scroll during free time.</b> Set a 1.5-hour daily limit in Screen Time to match.</li>
+<li><b>Plan tomorrow before bed.</b> A 5-minute plan saves 30 minutes of wondering what to do next.</li>
+</ul>
+<p class="foot">You said you scroll about 5 hours a day, which is about 35 hours a week. This plan keeps your free time and moves the rest into work that pays off. Edits to your tasks are saved on this phone. Each day and shift pair is edited separately, so changing Thursday 9–5 won't change Friday 9–5.</p>
+</aside>
+</div>
+</section>
+<script id="state" type="application/json">{"custom":{}}</script>
+<script>
+{
+let STATE={custom:{}};try{const v=JSON.parse(document.getElementById('state').textContent);if(v&&typeof v.custom==='object')STATE=v}catch(e){}
+const CAT={work:'Work shift',school:'School',gym:'Gym / football',biz:'YM.STUDIO',exam:'Life producer exam',study:'Homework',meal:'Meals',routine:'Routine and commute',plan:'Planning',free:'Free time'};
+const FOCUS=['biz','exam','study'];
+const T={
+am:`8:00-8:45|Wake, get ready, breakfast|routine|No phone for the first 30 min
+8:45-9:00|Commute|routine
+9:00-17:00|Work shift|work|Pack lunch and eat it on your break
+17:00-17:15|Commute|routine
+17:15-18:30|Gym|gym|Go straight from work, before you get home and sit down
+18:30-19:00|Shower and dinner|meal
+19:00-20:30|YM.STUDIO deep work|biz|Client outreach, site builds, demo videos
+20:30-21:00|Break|free|Phone is fine here
+21:00-22:00|Life producer exam study|exam|One lesson, then quiz yourself
+22:00-23:00|Free time|free|Scroll, games, friends
+23:00-23:30|Homework and plan tomorrow|plan
+23:30-24:00|Wind down|routine|Phone away, lights low`,
+pm2:`8:00-8:30|Wake and breakfast|routine|No phone for the first 30 min
+8:30-9:45|Gym|gym|Includes the drive there and back
+9:45-10:15|Shower and get set|routine
+10:15-12:15|YM.STUDIO deep work|biz|Your sharpest hours, so do the hardest task here
+12:15-12:45|Lunch|meal
+12:45-13:30|Life producer exam study|exam
+13:30-13:45|Get ready for work|routine
+13:45-14:00|Commute|routine
+14:00-21:00|Work shift|work|Eat dinner on your break
+21:00-21:15|Commute|routine
+21:15-22:15|Free time|free|Scroll, decompress
+22:15-23:00|Homework and reading|study
+23:00-23:30|Plan tomorrow|plan
+23:30-24:00|Wind down|routine|Phone away`,
+pm1:`8:00-8:30|Wake and breakfast|routine|No phone for the first 30 min
+8:30-9:45|Gym|gym
+9:45-10:15|Shower and get set|routine
+10:15-11:45|YM.STUDIO deep work|biz|Hardest task first
+11:45-12:15|Lunch|meal
+12:15-12:45|Life producer exam study|exam|Quick review or flashcards
+12:45-13:00|Commute|routine
+13:00-21:00|Work shift|work|Eat dinner on your break
+21:00-21:15|Commute|routine
+21:15-22:15|Free time|free|Scroll, decompress
+22:15-23:00|Homework and reading|study
+23:00-23:30|Plan tomorrow|plan
+23:30-24:00|Wind down|routine|Phone away`,
+off:`8:00-8:45|Slow wake-up and breakfast|routine|No phone for the first 30 min
+8:45-10:45|YM.STUDIO deep work|biz|Your biggest focus block of the day
+10:45-12:00|Gym|gym
+12:00-12:30|Shower|routine
+12:30-13:00|Lunch|meal
+13:00-14:30|Life producer exam study|exam|A full lesson and a practice test
+14:30-16:00|Homework and school projects|study
+16:00-18:30|Free time|free|Errands, friends, rest
+18:30-19:00|Dinner|meal
+19:00-20:00|Business admin and content|biz|Emails, follow-ups, posting
+20:00-23:00|Free time|free|Scrolling is fine here, totally guilt-free
+23:00-23:30|Plan tomorrow|plan
+23:30-24:00|Wind down|routine|Phone away`,
+sunOff:`8:00-8:45|Slow wake-up and breakfast|routine|No phone for the first 30 min
+8:45-10:15|YM.STUDIO deep work|biz
+10:15-11:30|Gym|gym
+11:30-12:00|Shower|routine
+12:00-12:30|Lunch|meal
+12:30-14:00|Life producer exam study|exam
+14:00-15:30|Homework for the week|study
+15:30-18:30|Free time|free|Family, friends, rest
+18:30-19:00|Dinner|meal
+19:00-19:45|Weekly review|plan|Check your shifts, set 3 goals, block the week
+19:45-23:30|Free time|free
+23:30-24:00|Wind down|routine|Phone away`,
+sun10:`8:00-8:30|Wake and breakfast|routine|No phone for the first 30 min
+8:30-9:30|YM.STUDIO deep work|biz|One focused task before your shift
+9:30-9:45|Get ready for work|routine
+9:45-10:00|Commute|routine
+10:00-16:00|Work shift|work|Eat lunch on your break
+16:00-16:15|Commute|routine
+16:15-17:30|Gym|gym
+17:30-18:00|Shower|routine
+18:00-18:30|Dinner|meal
+18:30-19:30|Homework for the week|study
+19:30-20:15|Weekly review|plan|Check your shifts, set 3 goals, block the week
+20:15-23:30|Free time|free
+23:30-24:00|Wind down|routine|Phone away`,
+sun11:`8:00-8:30|Wake and breakfast|routine|No phone for the first 30 min
+8:30-9:45|Gym|gym
+9:45-10:15|Shower|routine
+10:15-10:45|Life producer exam study|exam|Flashcards
+10:45-11:00|Commute|routine
+11:00-18:30|Work shift|work|Eat lunch on your break
+18:30-18:45|Commute|routine
+18:45-19:15|Dinner|meal
+19:15-20:00|Weekly review|plan|Check your shifts, set 3 goals, block the week
+20:00-21:00|Homework for the week|study
+21:00-23:30|Free time|free
+23:30-24:00|Wind down|routine|Phone away`,
+sch:`8:00-8:45|Wake, get ready, breakfast|routine|No phone for the first 30 min
+8:45-9:00|Commute|routine
+9:00-13:30|School|school
+13:30-13:45|Commute|routine
+13:45-14:15|Lunch|meal
+14:15-15:45|Homework|study|Do it while the class material is still fresh
+15:45-17:00|Gym|gym
+17:00-17:30|Shower and reset|routine
+17:30-19:00|YM.STUDIO deep work|biz|Client outreach, site builds, demo videos
+19:00-19:30|Dinner|meal
+19:30-20:30|Life producer exam study|exam
+20:30-23:00|Free time|free|Scroll, games, friends
+23:00-23:30|Plan tomorrow|plan
+23:30-24:00|Wind down|routine|Phone away`,
+schWork:`8:00-8:45|Wake, get ready, breakfast|routine|No phone for the first 30 min
+8:45-9:00|Commute|routine
+9:00-13:30|School|school
+13:30-14:00|Commute and lunch|meal|Pack lunch the night before
+14:00-21:00|Work shift|work|Eat dinner on your break. No gym today, it's a rest day
+21:00-21:15|Commute|routine
+21:15-22:15|Free time|free|Decompress after a long day
+22:15-23:00|Homework|study|Light review of today's class
+23:00-23:30|Exam flashcards|exam
+23:30-24:00|Wind down|routine|Phone away`,
+schFb:`8:00-8:45|Wake, get ready, breakfast|routine|No phone for the first 30 min
+8:45-9:00|Commute|routine
+9:00-13:30|School|school
+13:30-13:45|Commute|routine
+13:45-14:15|Lunch|meal
+14:15-16:00|Homework|study
+16:00-18:00|YM.STUDIO deep work|biz|No gym today because football is your workout
+18:00-18:30|Dinner|meal|Eat early so you're not heavy for the game
+18:30-19:30|Life producer exam study|exam
+19:30-21:00|Free time|free
+21:00-21:15|Get ready|routine
+21:15-21:30|Travel to the game|routine
+21:30-24:00|Football|gym|Go straight to bed after`,
+schWorkFb:`8:00-8:45|Wake, get ready, breakfast|routine|No phone for the first 30 min
+8:45-9:00|Commute|routine
+9:00-13:30|School|school
+13:30-14:00|Commute and lunch|meal|Pack lunch and gear the night before
+14:00-21:00|Work shift|work|Eat dinner on your break
+21:00-21:15|Travel to the game|routine
+21:15-21:30|Change and warm up|routine
+21:30-24:00|Football|gym|Heavy day, so keep tomorrow morning light`
+};
+const DAYS=[
+['Monday','Mon',[['No work','sch'],['Work 2–9','schWork']]],
+['Tuesday','Tue',[['Work 9–5','am'],['Work 1–9','pm1']]],
+['Wednesday','Wed',[['No work','sch'],['Work 2–9','schWork'],['Football','schFb'],['Work + football','schWorkFb']]],
+['Thursday','Thu',[['Work 9–5','am'],['Work 2–9','pm2'],['Day off','off']]],
+['Friday','Fri',[['Work 9–5','am'],['Work 2–9','pm2'],['Day off','off']]],
+['Saturday','Sat',[['Work 9–5','am'],['Work 2–9','pm2'],['Day off','off']]],
+['Sunday','Sun',[['Work 10–4','sun10'],['Work 11–6:30','sun11'],['Day off','sunOff']]]];
+const h=s=>{const[a,b]=s.split(':').map(Number);return a+b/60};
+const P={};for(const k in T)P[k]=T[k].split('\n').map(l=>{const[r,label,cat,note]=l.split('|');const[s,e]=r.split('-');return{s:h(s),e:h(e),label,cat,note:note||''}});
+const fmt=x=>{let H=Math.floor(x),M=Math.round((x-H)*60);const ap=H>=12&&H<24?'pm':'am';H=H%12||12;return H+':'+String(M).padStart(2,'0')+' '+ap};
+const dur=x=>{const m=Math.round(x*60);return m<60?m+' min':(m%60?(Math.floor(m/60)+'h '+m%60+'m'):(m/60)+'h')};
+const r1=x=>Math.round(x*10)/10;
+let sel=[0,0,0,0,0,0,0],cur=0,editing=false,draft=null,art=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+try{const v=JSON.parse(localStorage.getItem('ymWeekSel')||'null');if(Array.isArray(v)&&v.length===7)sel=v.map((n,i)=>Math.min(+n||0,DAYS[i][2].length-1))}catch(e){}
+try{const d=new Date().getDay();cur=(d+6)%7}catch(e){}
+try{const c=sessionStorage.getItem('ymCur');if(c!==null){cur=+c%7;sessionStorage.removeItem('ymCur')}}catch(e){}
+let LOCAL={};try{LOCAL=JSON.parse(localStorage.getItem('ymWeekCustom')||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('ymWeekSel',JSON.stringify(sel))}catch(e){}};
+const col=c=>'var(--'+(CAT[c]?c:'free')+')';
+const key=i=>i+'-'+DAYS[i][2][sel[i]][1];
+const plan=i=>LOCAL[key(i)]||STATE.custom[key(i)]||P[DAYS[i][2][sel[i]][1]];
+const clamp=x=>Math.min(24,Math.max(8,x));
+const toHM=x=>{const m=Math.round(x*60)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const fromHM=(s,end)=>{if(!s)return NaN;const v=h(s);return end&&v===0?24:v};
+const msg=t=>{const m=document.getElementById('msg');if(m)m.textContent=t};
+document.getElementById('legend').innerHTML=Object.keys(CAT).map(k=>'<span><i style="background:'+col(k)+'"></i>'+CAT[k]+'</span>').join('');
+function renderWeek(){
+let hrs='<div class="hrs">'+[8,10,12,14,16,18,20,22,24].map(x=>'<span style="top:'+((x-8)/16*100)+'%">'+((x%12)||12)+(x>=12&&x<24?'p':'a')+'</span>').join('')+'</div>';
+document.getElementById('week').innerHTML=hrs+DAYS.map((d,i)=>{const p=plan(i);return'<button class="col'+(i===cur?' on':'')+'" role="tab" aria-selected="'+(i===cur)+'" data-i="'+i+'" aria-label="'+d[0]+', '+d[2][sel[i]][0]+'"><b>'+d[1]+'</b><div class="tl">'+p.map(b=>{const s=clamp(b.s),e=clamp(b.e);return e<=s?'':'<div class="seg" title="'+esc(fmt(b.s)+' '+b.label)+'" style="top:'+((s-8)/16*100)+'%;height:'+((e-s)/16*100)+'%;background:'+col(b.cat)+'"></div>'}).join('')+'</div></button>'}).join('');
+}
+function renderDay(){
+const d=DAYS[cur],p=plan(cur),k=key(cur),edited=!!(LOCAL[k]||STATE.custom[k]);
+document.getElementById('dayTitle').textContent=d[0];
+document.getElementById('chips').innerHTML=d[2].map((o,j)=>'<button data-j="'+j+'" class="'+(j===sel[cur]?'on':'')+'" aria-pressed="'+(j===sel[cur])+'">'+o[0]+'</button>').join('');
+const tools=document.getElementById('tools'),list=document.getElementById('list'),ed=document.getElementById('editor');
+if(!editing){
+tools.innerHTML='<button class="btn" id="editBtn">Edit tasks</button><span class="msg" id="msg">'+(edited?'You’ve edited this day':'')+'</span>';
+list.innerHTML=p.map(b=>'<li><div class="t">'+fmt(b.s)+'<small>to '+fmt(b.e)+'</small></div><div class="dot" style="background:'+col(b.cat)+'"></div><div><span class="what">'+esc(b.label)+'</span><span class="dur">'+dur(b.e-b.s)+'</span>'+(b.note?'<span class="note">'+esc(b.note)+'</span>':'')+'</div></li>').join('');
+ed.innerHTML='';return}
+list.innerHTML='';
+tools.innerHTML='<button class="btn pri" id="saveBtn">Save changes</button><button class="btn" id="cancelBtn">Cancel</button><button class="btn" id="addBtn">Add task</button><button class="btn" id="resetBtn">Reset to default</button><span class="msg" id="msg"></span>';
+renderEditor()}
+function renderEditor(){
+const opts=c=>Object.keys(CAT).map(k=>'<option value="'+k+'"'+(k===c?' selected':'')+'>'+CAT[k]+'</option>').join('');
+document.getElementById('editor').innerHTML=draft.map((b,i)=>'<div class="erow" data-i="'+i+'"><input type="time" class="es" aria-label="Start" value="'+toHM(b.s)+'"><input type="time" class="ee" aria-label="End" value="'+toHM(b.e)+'"><input class="el" aria-label="Task" placeholder="Task name" value="'+esc(b.label)+'"><button class="del" aria-label="Delete task">×</button><select class="ec" aria-label="Category">'+opts(b.cat)+'</select><input class="en" aria-label="Note" placeholder="Note (optional)" value="'+esc(b.note)+'"><div class="err"></div></div>').join('')}
+function startEdit(){editing=true;draft=plan(cur).map(b=>({...b}));renderDay()}
+function stopEdit(){editing=false;draft=null;all()}
+function validate(){let ok=true;document.querySelectorAll('.erow').forEach(r=>{const b=draft[+r.dataset.i],e=r.querySelector('.err');let t='';if(!b.label.trim())t='Give this task a name.';else if(isNaN(b.s)||isNaN(b.e))t='Enter a start and end time.';else if(b.e<=b.s)t='The end time has to be after the start time.';e.textContent=t;if(t)ok=false});return ok}
+async function persist(k,val,okText){
+const next={custom:{...STATE.custom}};if(val)next.custom[k]=val;else delete next.custom[k];
+if(art){try{
+let src='';try{const r=await fetch('index.html',{cache:'no-store'});if(r.ok)src=await r.text()}catch(e){}
+if(!/id="state"/.test(src)){const c=document.documentElement.cloneNode(true);c.removeAttribute('data-theme');c.querySelectorAll('script:not([id]):not(:last-of-type)').forEach(s=>{if(s.src)s.remove()});src='<!DOCTYPE html>\n'+c.outerHTML}
+const json=JSON.stringify(next).replace(/</g,'\\u003c');
+const html=src.replace(/(<script id="state" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+try{sessionStorage.setItem('ymCur',String(cur))}catch(e){}
+await art.publish(html);
+STATE=next;delete LOCAL[k];try{localStorage.setItem('ymWeekCustom',JSON.stringify(LOCAL))}catch(e){}
+stopEdit();msg(okText);return}catch(err){const c=String(err&&(err.code||err.message||err));if(/conflict/i.test(c)){msg('Someone saved this page at the same moment. Try again.');return}}}
+if(val)LOCAL[k]=val;else delete LOCAL[k];
+try{localStorage.setItem('ymWeekCustom',JSON.stringify(LOCAL))}catch(e){}
+stopEdit();msg(okText+' on this device only.')}
+function renderTotals(){
+const tot={};for(const k in CAT)tot[k]=0;
+DAYS.forEach((d,i)=>plan(i).forEach(b=>{const c=CAT[b.cat]?b.cat:'free';tot[c]+=Math.max(0,b.e-b.s)}));
+const focus=FOCUS.reduce((a,k)=>a+tot[k],0);
+document.getElementById('sFocus').textContent=r1(focus)+'h';
+document.getElementById('sGym').textContent=r1(tot.gym)+'h';
+document.getElementById('sFree').textContent=r1(tot.free)+'h';
+document.getElementById('sWon').textContent=r1(Math.max(0,35-tot.free))+'h';
+const max=Math.max(1,...Object.values(tot));
+document.getElementById('bars').innerHTML=Object.keys(CAT).sort((a,b)=>tot[b]-tot[a]).map(k=>'<div class="bar"><span>'+CAT[k]+'</span><div class="tr"><div style="width:'+(tot[k]/max*100)+'%;background:'+col(k)+'"></div></div><em>'+r1(tot[k])+'h</em></div>').join('');
+}
+function all(){renderWeek();renderDay();renderTotals()}
+const tryLeave=()=>{if(editing){msg('Save or cancel your edits first.');return false}return true};
+document.getElementById('week').addEventListener('click',e=>{const b=e.target.closest('.col');if(!b||!tryLeave())return;cur=+b.dataset.i;renderWeek();renderDay()});
+document.getElementById('week').addEventListener('keydown',e=>{if((e.key!=='ArrowRight'&&e.key!=='ArrowLeft')||!tryLeave())return;cur=(cur+(e.key==='ArrowRight'?1:6))%7;renderWeek();renderDay();document.querySelector('.col.on').focus()});
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!tryLeave())return;sel[cur]=+b.dataset.j;save();all()});
+document.getElementById('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.id==='editBtn')startEdit();
+else if(b.id==='cancelBtn')stopEdit();
+else if(b.id==='addBtn'){const last=draft.reduce((m,x)=>Math.max(m,x.e||0),8);const s=Math.min(last,23.5);draft.push({s,e:Math.min(24,s+0.5),label:'',cat:'biz',note:''});renderEditor();const r=document.querySelectorAll('.erow');r[r.length-1].querySelector('.el').focus()}
+else if(b.id==='resetBtn'){draft=P[DAYS[cur][2][sel[cur]][1]].map(x=>({...x}));renderEditor();msg('Default tasks restored. Save to keep them.')}
+else if(b.id==='saveBtn'){if(!validate()){msg('Fix the highlighted tasks first.');return}
+const k=key(cur),def=P[DAYS[cur][2][sel[cur]][1]],out=draft.map(x=>({s:x.s,e:x.e,label:x.label.trim(),cat:x.cat,note:x.note.trim()})).sort((a,b)=>a.s-b.s);
+const same=JSON.stringify(out)===JSON.stringify(def.map(x=>({s:x.s,e:x.e,label:x.label,cat:x.cat,note:x.note})));
+b.disabled=true;msg('Saving…');persist(k,same?null:out,'Saved')}});
+const ed=document.getElementById('editor');
+ed.addEventListener('input',e=>{const r=e.target.closest('.erow');if(!r)return;const b=draft[+r.dataset.i],t=e.target;
+if(t.classList.contains('es'))b.s=fromHM(t.value,false);else if(t.classList.contains('ee'))b.e=fromHM(t.value,true);else if(t.classList.contains('el'))b.label=t.value;else if(t.classList.contains('en'))b.note=t.value;else if(t.classList.contains('ec'))b.cat=t.value;
+r.querySelector('.err').textContent=''});
+ed.addEventListener('change',e=>{if(e.target.classList.contains('ec'))ed.dispatchEvent(new Event('input'))});
+ed.addEventListener('click',e=>{const d=e.target.closest('.del');if(!d)return;draft.splice(+d.closest('.erow').dataset.i,1);renderEditor()});
+all();
+try{if(window.claude&&claude.use)claude.use('artifact').then(a=>{art=a}).catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
